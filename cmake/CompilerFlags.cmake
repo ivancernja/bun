@@ -1,6 +1,9 @@
 # clang: https://clang.llvm.org/docs/CommandGuide/clang.html
 # clang-cl: https://clang.llvm.org/docs/UsersManual.html#id11
 
+include(CheckCXXCompilerFlag)
+include(CheckCCompilerFlag)
+
 # --- Macros ---
 
 macro(setb variable)
@@ -175,11 +178,23 @@ if(UNIX)
 
   # needed for libuv stubs because they use
   # C23 feature which lets you define parameter without
-  # name
-  register_compiler_flags(
-    DESCRIPTION "Allow C23 extensions"
-    -Wno-c23-extensions
-  )
+  # name (C23 allows unnamed parameters)
+  # Use c23 naming if supported (LLVM 18+), fall back to c2x for older compilers
+  check_c_compiler_flag(-Wno-c23-extensions HAS_WNO_C23_EXTENSIONS)
+  if(HAS_WNO_C23_EXTENSIONS)
+    register_compiler_flags(
+      DESCRIPTION "Allow C23 extensions"
+      -Wno-c23-extensions
+    )
+  else()
+    check_c_compiler_flag(-Wno-c2x-extensions HAS_WNO_C2X_EXTENSIONS)
+    if(HAS_WNO_C2X_EXTENSIONS)
+      register_compiler_flags(
+        DESCRIPTION "Allow C23 extensions (c2x naming)"
+        -Wno-c2x-extensions
+      )
+    endif()
+  endif()
 endif()
 
 register_compiler_flags(
