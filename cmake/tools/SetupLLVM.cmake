@@ -1,3 +1,4 @@
+
 set(DEFAULT_ENABLE_LLVM ON)
 
 # if target is bun-zig, set ENABLE_LLVM to OFF

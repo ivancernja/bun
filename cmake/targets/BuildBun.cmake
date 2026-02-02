@@ -1,5 +1,4 @@
 include(PathUtils)
-include(CheckCXXCompilerFlag)
 
 if(DEBUG)
   set(bun bun-debug)
@@ -970,10 +969,6 @@ endif()
 
 # --- Compiler options ---
 
-# Check for C++23 lambda attributes warning flag (LLVM 18+)
-# AppleClang lags behind upstream Clang and may not have this flag
-check_cxx_compiler_flag(-Wno-c++23-lambda-attributes HAS_WNO_CXX23_LAMBDA_ATTRIBUTES)
-
 if(NOT WIN32)
   target_compile_options(${bun} PUBLIC
     -fconstexpr-steps=2542484
@@ -1019,12 +1014,10 @@ if(NOT WIN32)
       -Werror=sometimes-uninitialized
       -Werror=unused
       -Wno-unused-function
+      -Wno-c++23-lambda-attributes
       -Wno-nullability-completeness
       -Werror
     )
-    if(HAS_WNO_CXX23_LAMBDA_ATTRIBUTES)
-      target_compile_options(${bun} PUBLIC -Wno-c++23-lambda-attributes)
-    endif()
   else()
     # Leave -Werror=unused off in release builds so we avoid errors from being used in ASSERT
     target_compile_options(${bun} PUBLIC ${LTO_FLAG}
@@ -1038,12 +1031,10 @@ if(NOT WIN32)
       -Werror=nonnull
       -Werror=move
       -Werror=sometimes-uninitialized
+      -Wno-c++23-lambda-attributes
       -Wno-nullability-completeness
       -Werror
     )
-    if(HAS_WNO_CXX23_LAMBDA_ATTRIBUTES)
-      target_compile_options(${bun} PUBLIC -Wno-c++23-lambda-attributes)
-    endif()
 
     if(ENABLE_ASAN)
       target_compile_options(${bun} PUBLIC
